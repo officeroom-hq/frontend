@@ -128,8 +128,15 @@ const currentUser: User = {
 
 export const officeMockApi: OfficeApi = {
   // auth
-  signIn: (email) => (email.includes('@') ? delay(currentUser) : fail('Enter a valid email address.')),
-  register: (input) => delay<User>({ ...currentUser, fullName: input.fullName, email: input.email }),
+  signIn: (email) =>
+    email.includes('@')
+      ? delay<{ token: string; user: User }>({ token: 'mock-token', user: currentUser })
+      : fail('Enter a valid email address.'),
+  register: (input) =>
+    delay<{ token: string; user: User }>({
+      token: 'mock-token',
+      user: { ...currentUser, fullName: input.fullName, email: input.email },
+    }),
   requestPasswordReset: (email) => (email.includes('@') ? delay<void>(undefined) : fail('Enter a valid email address.')),
 
   // business & setup

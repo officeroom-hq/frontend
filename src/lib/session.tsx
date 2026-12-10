@@ -1,6 +1,28 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Role, User } from '../api/types';
 import { can, type Capability } from './permissions';
+import { setAccessToken, clearAccessToken } from '../api/client';
+
+const STORAGE_KEY = 'officeroom_session';
+
+function loadSession(): { token: string | null; user: User | null } {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { token: null, user: null };
+    const parsed = JSON.parse(raw);
+    return { token: parsed.token ?? null, user: parsed.user ?? null };
+  } catch {
+    return { token: null, user: null };
+  }
+}
+
+function saveSession(token: string | null, user: User | null): void {
+  if (token && user) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));
+  } else {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+}
 
 /** Dev-only personas for the role switcher. Sample data, Lagos/Abuja. */
 export const DEV_PERSONAS: Record<Role, User> = {
@@ -11,20 +33,52 @@ export const DEV_PERSONAS: Record<Role, User> = {
 };
 
 interface SessionValue {
-  user: User;
+  user: User | null;
+  token: string | null;
   role: Role;
   setRole: (r: Role) => void;
   can: (c: Capability) => boolean;
+  login: (token: string, user: User) => void;
+  logout: () => void;
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-/** Holds the signed-in user. The role switcher is shown only in dev builds (see DevRoleSwitcher). */
+/**
+ * Holds the signed-in user and bearer token.
+ * On mount it rehydrates from localStorage (token + profile). A real /auth/me
+ * refresh can be added here once the getCurrentUser API is wired in a later phase.
+ * The role switcher is shown only in dev builds (see DevRoleSwitcher).
+ */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>('Owner');
+  const stored = loadSession();
+  const [token, setToken] = useState<string | null>(stored.token);
+  const [user, setUser] = useState<User | null>(stored.user);
+  const [overrideRole, setOverrideRole] = useState<Role>('Owner');
+  const role = user ? user.role : overrideRole;
+
   const value = useMemo<SessionValue>(
-    () => ({ user: DEV_PERSONAS[role], role, setRole, can: (c) => can(role, c) }),
-    [role],
+    () => ({
+      user,
+      token,
+      role,
+      setRole: setOverrideRole,
+      can: (c) => can(role, c),
+      login: (t: string, u: User) => {
+        setAccessToken(t);
+        setToken(t);
+        setUser(u);
+        saveSession(t, u);
+      },
+      logout: () => {
+        clearAccessToken();
+        setToken(null);
+        setUser(null);
+        saveSession(null, null);
+        setOverrideRole('Owner');
+      },
+    }),
+    [user, token, role]
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

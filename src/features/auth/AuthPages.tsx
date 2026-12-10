@@ -6,6 +6,7 @@ import { Input } from '../../components/ui/field';
 import { FormAlert } from '../../components/ui/states';
 import { isEmail, requiredText } from '../../lib/validation';
 import { AuthShell } from './AuthShell';
+import { useSession } from '../../lib/session';
 
 type Errors = Partial<Record<string, string>>;
 
@@ -15,6 +16,7 @@ function errorMessage(e: unknown, fallback: string): string {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -32,7 +34,8 @@ export function LoginPage() {
     setBusy(true);
     setFormError(undefined);
     try {
-      await api.signIn(email, password);
+      const { token, user } = await api.signIn(email, password);
+      login(token, user);
       navigate('/dashboard');
     } catch (err) {
       setFormError(errorMessage(err, 'Sign in failed. Try again.'));
@@ -62,6 +65,7 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const { login } = useSession();
   const [fields, setFields] = useState({ fullName: '', businessName: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string>();
@@ -83,7 +87,14 @@ export function RegisterPage() {
     setBusy(true);
     setFormError(undefined);
     try {
-      await api.register({ fullName: fields.fullName, email: fields.email, password: fields.password, businessName: fields.businessName });
+      const { token, user } = await api.register({
+        fullName: fields.fullName,
+        email: fields.email,
+        password: fields.password,
+        confirm: fields.confirm,
+        businessName: fields.businessName,
+      });
+      login(token, user);
       navigate('/setup');
     } catch (err) {
       setFormError(errorMessage(err, 'Could not create the account. Try again.'));

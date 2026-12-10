@@ -521,8 +521,14 @@ export interface CoreApi {
 
 export interface OfficeApi {
   // auth
-  signIn(email: string, password: string): Promise<User>;
-  register(input: { fullName: string; email: string; password: string; businessName: string }): Promise<User>;
+  signIn(email: string, password: string): Promise<{ token: string; user: User }>;
+  register(input: {
+    fullName: string;
+    email: string;
+    password: string;
+    confirm: string;
+    businessName: string;
+  }): Promise<{ token: string; user: User }>;
   requestPasswordReset(email: string): Promise<void>;
 
   // business & setup wizard
