@@ -206,6 +206,102 @@ export const officeMockApi: OfficeApi = {
     return delay(m);
   },
 
+  // admin users (F05 control panel)
+  getAdminUsers: (query = {}) => {
+    let rows = [...state.members];
+    if (query.department_id) rows = rows.filter((m) => m.departmentId === query.department_id);
+    if (query.role) rows = rows.filter((m) => m.role === query.role);
+    if (query.is_active !== undefined) {
+      const active = query.is_active === true;
+      rows = rows.filter((m) => (m.status === 'Suspended') !== active);
+    }
+    const page = query.page ?? 1;
+    const perPage = query.per_page ?? 20;
+    const total = rows.length;
+    const lastPage = Math.max(1, Math.ceil(total / perPage));
+    const start = (page - 1) * perPage;
+    return delay({
+      users: rows.slice(start, start + perPage).map((m) => ({
+        id: m.id,
+        fullName: m.fullName,
+        email: m.email,
+        initials: m.initials,
+        tone: m.tone,
+        role: m.role,
+        departmentId: m.departmentId,
+        location: '',
+      })),
+      meta: { current_page: page, per_page: perPage, total, last_page: lastPage },
+    });
+  },
+  getAdminUser: (userId) => {
+    const m = state.members.find((x) => x.id === userId);
+    if (!m) return fail('User not found.');
+    return delay({
+      id: m.id,
+      fullName: m.fullName,
+      email: m.email,
+      initials: m.initials,
+      tone: m.tone,
+      role: m.role,
+      departmentId: m.departmentId,
+      location: '',
+    });
+  },
+  updateAdminUser: (userId, input) => {
+    const m = state.members.find((x) => x.id === userId);
+    if (!m) return fail('User not found.');
+    if (input.name) m.fullName = input.name;
+    if (input.department_id !== null && input.department_id !== undefined) {
+      const dept = DEPARTMENTS.find((d) => d.id === input.department_id);
+      m.departmentId = input.department_id;
+      m.departmentName = dept?.name ?? 'Unassigned';
+    }
+    return delay({
+      id: m.id,
+      fullName: m.fullName,
+      email: m.email,
+      initials: m.initials,
+      tone: m.tone,
+      role: m.role,
+      departmentId: m.departmentId,
+      location: '',
+    });
+  },
+  deactivateAdminUser: (userId) => {
+    const m = state.members.find((x) => x.id === userId);
+    if (!m) return fail('User not found.');
+    if (m.role === 'Owner') return fail('Owner accounts cannot be deactivated.');
+    m.status = 'Suspended';
+    return delay(undefined);
+  },
+  reactivateAdminUser: (userId) => {
+    const m = state.members.find((x) => x.id === userId);
+    if (!m) return fail('User not found.');
+    m.status = 'Active';
+    return delay({
+      id: m.id,
+      fullName: m.fullName,
+      email: m.email,
+      initials: m.initials,
+      tone: m.tone,
+      role: m.role,
+      departmentId: m.departmentId,
+      location: '',
+    });
+  },
+  getStorageStats: () =>
+    delay({
+      total_bytes_used: state.files.reduce((sum, f) => sum + (f.sizeBytes ?? 0), 0),
+      total_files: state.files.length,
+      by_department: [],
+    }),
+  updateOrganization: (input) => {
+    if (input.name !== undefined) BUSINESS.name = input.name;
+    if (input.industry !== undefined) BUSINESS.sector = input.industry;
+    return delay({ id: BUSINESS.id, name: BUSINESS.name, industry: BUSINESS.sector, setup_complete: false });
+  },
+
   // audit
   listAuditEvents: (query: AuditQuery) => {
     const q = (query.search ?? '').trim().toLowerCase();

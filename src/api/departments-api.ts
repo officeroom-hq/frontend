@@ -20,11 +20,11 @@
 import { request } from './client';
 import type { Department, InviteInput, Member } from './types';
 
-const TONES: ('blue' | 'green' | 'purple' | 'orange' | 'amber' | 'teal' | 'indigo')[] = [
+export const TONES: ('blue' | 'green' | 'purple' | 'orange' | 'amber' | 'teal' | 'indigo')[] = [
   'blue', 'green', 'purple', 'orange', 'amber', 'teal', 'indigo',
 ];
 
-function initials(name: string): string {
+export function initials(name: string): string {
   return name
     .split(' ')
     .map((part) => part.charAt(0))
@@ -34,7 +34,7 @@ function initials(name: string): string {
     .slice(0, 2) || '?';
 }
 
-function toneFor(id: string): (typeof TONES)[number] {
+export function toneFor(id: string): (typeof TONES)[number] {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
     hash = ((hash << 5) - hash + id.charCodeAt(i)) | 0;
@@ -42,7 +42,7 @@ function toneFor(id: string): (typeof TONES)[number] {
   return TONES[Math.abs(hash) % TONES.length];
 }
 
-function mapContractRole(role: string): Member['role'] {
+export function mapContractRole(role: string): Member['role'] {
   switch (role) {
     case 'hq_super_admin':
       return 'Owner';
@@ -57,7 +57,7 @@ function mapContractRole(role: string): Member['role'] {
   }
 }
 
-interface ContractDepartment {
+export interface ContractDepartment {
   id: string;
   name: string;
   head_user_id: string | null;
@@ -66,7 +66,7 @@ interface ContractDepartment {
   created_at: string;
 }
 
-interface ContractUser {
+export interface ContractUser {
   id: string;
   name: string;
   email: string;
@@ -76,7 +76,7 @@ interface ContractUser {
   is_active?: boolean;
 }
 
-function toDepartment(d: ContractDepartment): Department {
+export function toDepartment(d: ContractDepartment): Department {
   // NOTE: the contract list view does not include the head user's name, so head is ''.
   // activeWorkflows / activity are frontend-only fields not present in the contract.
   return {
@@ -91,7 +91,7 @@ function toDepartment(d: ContractDepartment): Department {
   };
 }
 
-function toMember(u: ContractUser): Member {
+export function toMember(u: ContractUser): Member {
   return {
     id: u.id,
     fullName: u.name,

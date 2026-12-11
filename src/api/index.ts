@@ -12,6 +12,15 @@ import {
   listMembers as realListMembers,
   inviteMember as realInviteMember,
 } from './departments-api';
+import {
+  getAdminUsers as realGetAdminUsers,
+  getAdminUser as realGetAdminUser,
+  updateAdminUser as realUpdateAdminUser,
+  deactivateAdminUser as realDeactivateAdminUser,
+  reactivateAdminUser as realReactivateAdminUser,
+  getStorageStats as realGetStorageStats,
+  updateOrganization as realUpdateOrganization,
+} from './admin-api';
 import { getPermissionMatrix as realGetPermissionMatrix } from './roles-api';
 
 /**
@@ -33,6 +42,13 @@ export const api: Api = {
   listMembers: realListMembers,
   inviteMember: realInviteMember,
   getPermissionMatrix: realGetPermissionMatrix,
+  getAdminUsers: realGetAdminUsers,
+  getAdminUser: realGetAdminUser,
+  updateAdminUser: realUpdateAdminUser,
+  deactivateAdminUser: realDeactivateAdminUser,
+  reactivateAdminUser: realReactivateAdminUser,
+  getStorageStats: realGetStorageStats,
+  updateOrganization: realUpdateOrganization,
 };
 
 export type * from './types';

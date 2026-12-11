@@ -2,6 +2,8 @@
 // and on the `Api` interface, never on mock data. When the real backend lands,
 // implement `Api` with fetch calls (see src/api/index.ts).
 
+import type { AdminUserQuery } from './admin-api';
+
 export type Tone = 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'amber' | 'teal' | 'indigo';
 
 // ---------- Shared identity (ids are UUID strings in the REST contract) ----------
@@ -352,6 +354,17 @@ export interface StorageInfo {
   percent: number;
 }
 
+export interface StorageStats {
+  total_bytes_used: number;
+  total_files: number;
+  by_department: Array<{
+    department_id: string | null;
+    department_name: string;
+    bytes_used: number;
+    file_count: number;
+  }>;
+}
+
 // ---------- Departments & admin ----------
 export interface Department {
   id: string;
@@ -548,6 +561,20 @@ export interface OfficeApi {
   listMembers(departmentId?: string): Promise<Member[]>;
   getPermissionMatrix(): Promise<PermissionRow[]>;
   inviteMember(input: InviteInput): Promise<Member>;
+  getAdminUsers(query?: AdminUserQuery): Promise<{ users: User[]; meta: { current_page: number; per_page: number; total: number; last_page: number } }>;
+  getAdminUser(userId: string): Promise<User>;
+  updateAdminUser(userId: string, input: { name?: string; department_id?: string | null }): Promise<User>;
+  deactivateAdminUser(userId: string): Promise<void>;
+  reactivateAdminUser(userId: string): Promise<User>;
+  getStorageStats(): Promise<StorageStats>;
+  updateOrganization(input: { name?: string; industry?: string; logo_url?: string | null }): Promise<{
+    id: string;
+    name: string;
+    industry?: string | null;
+    description?: string | null;
+    logo_url?: string | null;
+    setup_complete?: boolean;
+  }>;
 
   // audit
   listAuditEvents(query: AuditQuery): Promise<AuditEvent[]>;

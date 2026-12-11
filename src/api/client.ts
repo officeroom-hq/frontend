@@ -90,14 +90,25 @@ async function handleResponse<T>(res: Response): Promise<T> {
 export async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
-  body?: unknown
+  body?: unknown,
+  query?: Record<string, string | number | boolean | undefined | null>
 ): Promise<T> {
+  let url = `${BASE_URL}${path}`;
+  if (query) {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(query)) {
+      if (v !== undefined && v !== null) params.append(k, String(v));
+    }
+    const qs = params.toString();
+    if (qs) url += '?' + qs;
+  }
+
   const token = getAccessToken();
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(url, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -107,7 +118,7 @@ export async function request<T>(
     const newToken = await refreshAccessToken();
     if (newToken) {
       headers.Authorization = `Bearer ${newToken}`;
-      const retry = await fetch(`${BASE_URL}${path}`, {
+      const retry = await fetch(url, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
