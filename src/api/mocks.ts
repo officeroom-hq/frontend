@@ -378,6 +378,17 @@ export const mockApi: CoreApi = {
   listRecentFiles: (kind) => delay(filterByKind(RECENT_FILES, kind)),
   listWorkspaces: () => delay(WORKSPACES),
   getTaskStatus: () => delay(TASK_STATUS),
+  getDashboard: () =>
+    delay({
+      pending_approvals: 0,
+      overdue_reports: 0,
+      active_members: 0,
+      recent_activity: [],
+      ai_insights: [],
+      department_metrics: [],
+    }),
+  getDashboardActivity: () =>
+    delay({ items: [], meta: { current_page: 1, per_page: 20, total: 0, last_page: 1 } }),
   listActivities: () => delay(ACTIVITIES),
   listAIActions: () => delay(AI_ACTIONS),
 
@@ -449,3 +460,4 @@ export const mockApi: CoreApi = {
   listQualityAlerts: () => delay(QUALITY_ALERTS),
   listCatalog: () => delay(CATALOG),
 };
+

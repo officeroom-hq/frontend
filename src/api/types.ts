@@ -413,6 +413,52 @@ export interface UploadProgress {
   error?: string;
 }
 
+// ---------- Dashboard (F02) ----------
+
+export interface AuditLog {
+  id: string;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  resource_name: string;
+  ip_address: string;
+  device: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  department_id?: string | null;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+}
+
+export interface DashboardMetric {
+  department_id: string;
+  department_name: string;
+  report_submission_rate: number;
+  active_members: number;
+}
+
+export interface AiInsight {
+  type: string;
+  message: string;
+  severity: 'info' | 'warning' | 'critical';
+}
+
+export interface DashboardData {
+  pending_approvals: number;
+  overdue_reports: number;
+  active_members: number;
+  recent_activity: AuditLog[];
+  ai_insights: AiInsight[];
+  department_metrics: DashboardMetric[];
+}
+
 // ---------- Setup wizard ----------
 export interface SetupInput {
   business: Omit<Business, 'id' | 'currency'>;
@@ -493,6 +539,12 @@ export interface CoreApi {
 
   // dashboard
   getDashboardStats(): Promise<StatMetric[]>;
+  getDashboard(): Promise<DashboardData>;
+  getDashboardActivity(query?: {
+    page?: number;
+    per_page?: number;
+    department_id?: string;
+  }): Promise<{ items: AuditLog[]; meta: PaginationMeta }>;
   getWorkOverview(range: string): Promise<WorkOverview>;
   listRecentFiles(kind?: FileKind | 'All' | 'More'): Promise<FileItem[]>;
   listWorkspaces(): Promise<WorkspaceSummary[]>;
@@ -547,6 +599,12 @@ export interface OfficeApi {
   // business & setup wizard
   getBusiness(): Promise<Business>;
   getSetupStatus(): Promise<{ setup_complete: boolean; steps_completed: string[]; steps_remaining: string[] }>;
+  getDashboard(): Promise<DashboardData>;
+  getDashboardActivity(query?: {
+    page?: number;
+    per_page?: number;
+    department_id?: string;
+  }): Promise<{ items: AuditLog[]; meta: PaginationMeta }>;
   generateWorkspacePlan(input: SetupInput): Promise<WorkspacePlan>;
   acceptWorkspacePlan(plan: WorkspacePlan): Promise<{ workspaceId: string }>;
 
@@ -584,3 +642,5 @@ export interface OfficeApi {
   listMessages(channelId: string): Promise<Message[]>;
   sendMessage(channelId: string, text: string): Promise<Message>;
 }
+
+

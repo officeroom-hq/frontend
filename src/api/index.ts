@@ -8,6 +8,10 @@ import {
   getSetupStatus as realGetSetupStatus,
 } from './setup-api';
 import {
+  getDashboard as realGetDashboard,
+  getDashboardActivity as realGetDashboardActivity,
+} from './dashboard-api';
+import {
   listDepartments as realListDepartments,
   listMembers as realListMembers,
   inviteMember as realInviteMember,
@@ -49,6 +53,8 @@ export const api: Api = {
   reactivateAdminUser: realReactivateAdminUser,
   getStorageStats: realGetStorageStats,
   updateOrganization: realUpdateOrganization,
+  getDashboard: realGetDashboard,
+  getDashboardActivity: realGetDashboardActivity,
 };
 
 export type * from './types';

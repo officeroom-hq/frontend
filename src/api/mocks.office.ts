@@ -142,6 +142,19 @@ export const officeMockApi: OfficeApi = {
   // business & setup
   getBusiness: () => delay(BUSINESS),
   getSetupStatus: () => delay({ setup_complete: false, steps_completed: [], steps_remaining: ['departments', 'roles', 'permissions'] }),
+  // dashboard (F02)
+  getDashboard: () =>
+    delay({
+      pending_approvals: 0,
+      overdue_reports: 0,
+      active_members: 0,
+      recent_activity: [],
+      ai_insights: [],
+      department_metrics: [],
+    }),
+  getDashboardActivity: () =>
+    delay({ items: [], meta: { current_page: 1, per_page: 20, total: 0, last_page: 1 } }),
+
   generateWorkspacePlan: (input) => delay(WORKSPACE_PLAN_DEFAULT(input), 900),
   acceptWorkspacePlan: () => delay({ workspaceId: '33333333-3333-4333-8333-000000000001' }),
 
