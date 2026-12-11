@@ -141,6 +141,7 @@ export const officeMockApi: OfficeApi = {
 
   // business & setup
   getBusiness: () => delay(BUSINESS),
+  getSetupStatus: () => delay({ setup_complete: false, steps_completed: [], steps_remaining: ['departments', 'roles', 'permissions'] }),
   generateWorkspacePlan: (input) => delay(WORKSPACE_PLAN_DEFAULT(input), 900),
   acceptWorkspacePlan: () => delay({ workspaceId: '33333333-3333-4333-8333-000000000001' }),
 

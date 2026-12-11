@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { api, type PlanDepartment, type SetupInput, type WorkspacePlan } from '../../api';
@@ -94,6 +94,18 @@ export function SetupWizardPage() {
   const [planState, setPlanState] = useState<PlanState>({ status: 'loading' });
   const [accepting, setAccepting] = useState(false);
   const [acceptError, setAcceptError] = useState<string>();
+  const [statusChecked, setStatusChecked] = useState(false);
+
+  useEffect(() => {
+    api.getSetupStatus()
+      .then((s) => {
+        if (s.setup_complete) navigate('/dashboard', { replace: true });
+      })
+      .catch(() => {
+        // Backend may be down or not yet configured; proceed with the wizard.
+      })
+      .finally(() => setStatusChecked(true));
+  }, [navigate]);
 
   const patch = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
 
@@ -134,6 +146,8 @@ export function SetupWizardPage() {
       setAccepting(false);
     }
   };
+
+  if (!statusChecked) return <AppLayout searchPlaceholder="Search"><LoadingState rows={3} /></AppLayout>;
 
   return (
     <AppLayout searchPlaceholder="Search">

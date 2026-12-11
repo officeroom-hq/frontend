@@ -533,6 +533,7 @@ export interface OfficeApi {
 
   // business & setup wizard
   getBusiness(): Promise<Business>;
+  getSetupStatus(): Promise<{ setup_complete: boolean; steps_completed: string[]; steps_remaining: string[] }>;
   generateWorkspacePlan(input: SetupInput): Promise<WorkspacePlan>;
   acceptWorkspacePlan(plan: WorkspacePlan): Promise<{ workspaceId: string }>;
 
