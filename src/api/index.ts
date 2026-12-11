@@ -7,11 +7,18 @@ import {
   acceptWorkspacePlan as realAcceptWorkspacePlan,
   getSetupStatus as realGetSetupStatus,
 } from './setup-api';
+import {
+  listDepartments as realListDepartments,
+  listMembers as realListMembers,
+  inviteMember as realInviteMember,
+} from './departments-api';
+import { getPermissionMatrix as realGetPermissionMatrix } from './roles-api';
 
 /**
  * The single place components get data from.
- * Auth and setup-wizard methods call the real Fastify backend; everything else
- * stays mocked until its feature phase is wired. Components do not change.
+ * Auth, setup-wizard, departments, and roles/permissions methods call the real
+ * Fastify backend; everything else stays mocked until its feature phase is wired.
+ * Components do not change.
  */
 export const api: Api = {
   ...mockApi,
@@ -22,6 +29,10 @@ export const api: Api = {
   generateWorkspacePlan: realGenerateWorkspacePlan,
   acceptWorkspacePlan: realAcceptWorkspacePlan,
   getSetupStatus: realGetSetupStatus,
+  listDepartments: realListDepartments,
+  listMembers: realListMembers,
+  inviteMember: realInviteMember,
+  getPermissionMatrix: realGetPermissionMatrix,
 };
 
 export type * from './types';
