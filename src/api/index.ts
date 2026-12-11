@@ -25,6 +25,13 @@ import {
   getStorageStats as realGetStorageStats,
   updateOrganization as realUpdateOrganization,
 } from './admin-api';
+import {
+  listChannels as realListChannels,
+  createConversation as realCreateConversation,
+  listMessages as realListMessages,
+  sendMessage as realSendMessage,
+  markConversationRead as realMarkConversationRead,
+} from './messaging-api';
 import { getPermissionMatrix as realGetPermissionMatrix } from './roles-api';
 
 /**
@@ -55,6 +62,11 @@ export const api: Api = {
   updateOrganization: realUpdateOrganization,
   getDashboard: realGetDashboard,
   getDashboardActivity: realGetDashboardActivity,
+  listChannels: realListChannels,
+  createConversation: realCreateConversation,
+  listMessages: realListMessages,
+  sendMessage: realSendMessage,
+  markConversationRead: realMarkConversationRead,
 };
 
 export type * from './types';

@@ -16,6 +16,11 @@ function loadSession(): { token: string | null; user: User | null } {
   }
 }
 
+/** Synchronous read of the signed-in user id from localStorage (no React hook needed). */
+export function getStoredUserId(): string | null {
+  return loadSession().user?.id ?? null;
+}
+
 function saveSession(token: string | null, user: User | null): void {
   if (token && user) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));

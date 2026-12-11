@@ -327,12 +327,33 @@ export const officeMockApi: OfficeApi = {
     return delay(rows, 400);
   },
 
-  // messaging
+  // messaging (F09)
   listChannels: () => delay(CHANNELS),
+  createConversation: (_recipientId) =>
+    delay<Channel>({
+      id: `conv_${Date.now()}`,
+      name: 'New Conversation',
+      kind: 'dm',
+      unread: 0,
+      preview: '',
+      time: new Date().toISOString(),
+      tone: 'blue',
+      initials: 'NC',
+    }),
   listMessages: (channelId) => delay(state.messages[channelId] ?? []),
   sendMessage: (channelId, text) => {
-    const msg: Message = { id: `msg_${Date.now()}`, channelId, authorName: currentUser.fullName, initials: currentUser.initials, tone: currentUser.tone, text, time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), mine: true };
+    const msg: Message = {
+      id: `msg_${Date.now()}`,
+      channelId,
+      authorName: currentUser.fullName,
+      initials: currentUser.initials,
+      tone: currentUser.tone,
+      text,
+      time: new Date().toISOString(),
+      mine: true,
+    };
     state.messages[channelId] = [...(state.messages[channelId] ?? []), msg];
     return delay(msg, 200);
   },
+  markConversationRead: (_channelId) => delay(undefined),
 };

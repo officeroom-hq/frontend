@@ -639,8 +639,10 @@ export interface OfficeApi {
 
   // messaging
   listChannels(): Promise<Channel[]>;
+  createConversation(recipientId: string): Promise<Channel>;
   listMessages(channelId: string): Promise<Message[]>;
   sendMessage(channelId: string, text: string): Promise<Message>;
+  markConversationRead(channelId: string): Promise<void>;
 }
 
 
