@@ -535,7 +535,7 @@ export type Api = CoreApi & OfficeApi;
 
 export interface CoreApi {
   // shared
-  getCurrentUser(): Promise<CurrentUser>;
+  getCurrentUser(): Promise<User>;
 
   // dashboard
   getDashboardStats(): Promise<StatMetric[]>;
@@ -593,8 +593,10 @@ export interface OfficeApi {
     password: string;
     confirm: string;
     businessName: string;
+    industry: string;
   }): Promise<{ token: string; user: User }>;
   requestPasswordReset(email: string): Promise<void>;
+  logout(): Promise<void>;
 
   // business & setup wizard
   getBusiness(): Promise<Business>;

@@ -370,8 +370,19 @@ function filterByKind(items: FileItem[], kind?: string): FileItem[] {
 }
 
 /** In-memory mock. Keep method names identical to the real backend contract. */
+const MOCK_USER = {
+  id: USER.id,
+  fullName: USER.fullName,
+  email: 'john.adeyemi@officeroom.com',
+  initials: USER.initials,
+  role: 'Owner' as const,
+  tone: 'blue' as const,
+  departmentId: undefined,
+  location: 'Lagos, Nigeria',
+};
+
 export const mockApi: CoreApi = {
-  getCurrentUser: () => delay(USER),
+  getCurrentUser: () => delay(MOCK_USER),
 
   getDashboardStats: () => delay(DASHBOARD_STATS),
   getWorkOverview: (range) => delay({ ...WORK_OVERVIEW, range }),

@@ -88,13 +88,14 @@ export async function register(input: {
   password: string;
   confirm: string;
   businessName: string;
+  industry: string;
 }): Promise<AuthResult> {
   const body = await request<{ data?: { token?: string; user?: unknown; organization?: unknown } }>(
     'POST',
     '/auth/register',
     {
       organization_name: input.businessName,
-      industry: 'General',
+      industry: input.industry,
       name: input.fullName,
       email: input.email,
       password: input.password,
@@ -114,6 +115,20 @@ export async function register(input: {
 
 export async function requestPasswordReset(email: string): Promise<void> {
   await request<{ data?: unknown }>('POST', '/auth/password/forgot', { email });
+}
+
+/**
+ * GET /auth/me — verifies the bearer token against the backend and returns the
+ * current user profile. Used on app mount to rehydrate the session from the
+ * real backend rather than trusting localStorage alone.
+ */
+export async function getCurrentUser(): Promise<User> {
+  const body = await request<{ data?: { user?: unknown } }>('GET', '/auth/me');
+  const data = body.data;
+  if (!data?.user) {
+    throw new Error('Current user response missing user.');
+  }
+  return mapContractUser(data.user as { id: string; name: string; email: string; role: string; department_id?: string | null; avatar_url?: string | null });
 }
 
 export async function logout(): Promise<void> {

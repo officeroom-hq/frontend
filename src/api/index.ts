@@ -1,7 +1,13 @@
 import type { Api } from './types';
 import { mockApi } from './mocks';
 import { officeMockApi } from './mocks.office';
-import { signIn as realSignIn, register as realRegister, requestPasswordReset as realRequestPasswordReset } from './auth-api';
+import {
+  signIn as realSignIn,
+  register as realRegister,
+  requestPasswordReset as realRequestPasswordReset,
+  getCurrentUser as realGetCurrentUser,
+  logout as realLogout,
+} from './auth-api';
 import {
   generateWorkspacePlan as realGenerateWorkspacePlan,
   acceptWorkspacePlan as realAcceptWorkspacePlan,
@@ -46,6 +52,8 @@ export const api: Api = {
   signIn: realSignIn,
   register: realRegister,
   requestPasswordReset: realRequestPasswordReset,
+  getCurrentUser: realGetCurrentUser,
+  logout: realLogout,
   generateWorkspacePlan: realGenerateWorkspacePlan,
   acceptWorkspacePlan: realAcceptWorkspacePlan,
   getSetupStatus: realGetSetupStatus,

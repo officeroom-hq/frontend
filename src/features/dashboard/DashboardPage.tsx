@@ -248,7 +248,7 @@ export default function DashboardPage() {
       <main className="flex-1 px-4 pb-6 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] text-muted">Dashboard / <span className="text-ink">{user.data?.greeting ?? 'Good morning, John!'}</span></p>
+            <p className="text-[11px] text-muted">Dashboard / <span className="text-ink">{user.data?.fullName ?? 'Good morning, John!'}</span></p>
             <h1 className="mt-0.5 text-xl font-semibold text-ink">Dashboard</h1>
             <p className="text-[11px] text-muted">Here's what's happening across your organization.</p>
           </div>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
         <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[2fr_1.1fr]">
           <RecentActivityCard />
         </div>
-        <p className="sr-only">{user.data?.name}</p>
+        <p className="sr-only">{user.data?.fullName}</p>
         <div className="sr-only">{stats.error && <Avatar initials="" />}</div>
       </main>
     </AppLayout>

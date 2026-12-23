@@ -66,7 +66,7 @@ export function LoginPage() {
 export function RegisterPage() {
   const navigate = useNavigate();
   const { login } = useSession();
-  const [fields, setFields] = useState({ fullName: '', businessName: '', email: '', password: '', confirm: '' });
+  const [fields, setFields] = useState({ fullName: '', businessName: '', industry: 'Other', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -93,6 +93,7 @@ export function RegisterPage() {
         password: fields.password,
         confirm: fields.confirm,
         businessName: fields.businessName,
+        industry: fields.industry,
       });
       login(token, user);
       navigate('/setup');
@@ -113,6 +114,7 @@ export function RegisterPage() {
         {formError && <FormAlert>{formError}</FormAlert>}
         <Input label="Full name" autoComplete="name" value={fields.fullName} onChange={set('fullName')} error={errors.fullName} placeholder="Chinedu Okafor" />
         <Input label="Business name" value={fields.businessName} onChange={set('businessName')} error={errors.businessName} placeholder="Adeola Spices & Foods Ltd" />
+        <Input label="Industry" value={fields.industry} onChange={set('industry')} error={errors.industry} placeholder="e.g. Finance, Retail, Logistics" />
         <Input label="Work email" type="email" autoComplete="email" value={fields.email} onChange={set('email')} error={errors.email} placeholder="you@company.ng" />
         <Input label="Password" type="password" autoComplete="new-password" value={fields.password} onChange={set('password')} error={errors.password} hint="At least 8 characters." />
         <Input label="Confirm password" type="password" autoComplete="new-password" value={fields.confirm} onChange={set('confirm')} error={errors.confirm} />

@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Role, User } from '../api/types';
 import { can, type Capability } from './permissions';
 import { setAccessToken, clearAccessToken } from '../api/client';
+import { getCurrentUser, logout as realLogout } from '../api/auth-api';
 
 const STORAGE_KEY = 'officeroom_session';
 
@@ -43,6 +44,7 @@ interface SessionValue {
   role: Role;
   setRole: (r: Role) => void;
   can: (c: Capability) => boolean;
+  verified: boolean;
   login: (token: string, user: User) => void;
   logout: () => void;
 }
@@ -60,7 +62,45 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(stored.token);
   const [user, setUser] = useState<User | null>(stored.user);
   const [overrideRole, setOverrideRole] = useState<Role>('Owner');
+  const [verified, setVerified] = useState(false);
   const role = user ? user.role : overrideRole;
+
+  const doLogout = async () => {
+    try {
+      await realLogout();
+    } catch {
+      // Ignore logout failures; clear the local session regardless.
+    }
+    clearAccessToken();
+    setToken(null);
+    setUser(null);
+    saveSession(null, null);
+    setOverrideRole('Owner');
+  };
+
+  /** Rehydrates the session from the real backend via GET /auth/me. */
+  const verify = async () => {
+    if (!stored.token) {
+      setVerified(true);
+      return;
+    }
+    try {
+      const me = await getCurrentUser();
+      setAccessToken(stored.token);
+      setToken(stored.token);
+      setUser(me);
+      saveSession(stored.token, me);
+    } catch (err) {
+      // 401 / network failure: the stored token is no longer valid.
+      doLogout();
+    } finally {
+      setVerified(true);
+    }
+  };
+
+  useEffect(() => {
+    void verify();
+  }, []);
 
   const value = useMemo<SessionValue>(
     () => ({
@@ -69,21 +109,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       role,
       setRole: setOverrideRole,
       can: (c) => can(role, c),
+      verified,
       login: (t: string, u: User) => {
         setAccessToken(t);
         setToken(t);
         setUser(u);
         saveSession(t, u);
       },
-      logout: () => {
-        clearAccessToken();
-        setToken(null);
-        setUser(null);
-        saveSession(null, null);
-        setOverrideRole('Owner');
-      },
+      logout: doLogout,
     }),
-    [user, token, role]
+    [user, token, role, verified]
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

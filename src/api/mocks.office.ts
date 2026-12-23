@@ -356,4 +356,5 @@ export const officeMockApi: OfficeApi = {
     return delay(msg, 200);
   },
   markConversationRead: (_channelId) => delay(undefined),
+  logout: () => delay(undefined),
 };
