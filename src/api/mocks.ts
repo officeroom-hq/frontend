@@ -370,14 +370,36 @@ function filterByKind(items: FileItem[], kind?: string): FileItem[] {
 }
 
 /** In-memory mock. Keep method names identical to the real backend contract. */
+const MOCK_USER = {
+  id: USER.id,
+  fullName: USER.fullName,
+  email: 'john.adeyemi@officeroom.com',
+  initials: USER.initials,
+  role: 'Owner' as const,
+  tone: 'blue' as const,
+  departmentId: undefined,
+  location: 'Lagos, Nigeria',
+};
+
 export const mockApi: CoreApi = {
-  getCurrentUser: () => delay(USER),
+  getCurrentUser: () => delay(MOCK_USER),
 
   getDashboardStats: () => delay(DASHBOARD_STATS),
   getWorkOverview: (range) => delay({ ...WORK_OVERVIEW, range }),
   listRecentFiles: (kind) => delay(filterByKind(RECENT_FILES, kind)),
   listWorkspaces: () => delay(WORKSPACES),
   getTaskStatus: () => delay(TASK_STATUS),
+  getDashboard: () =>
+    delay({
+      pending_approvals: 0,
+      overdue_reports: 0,
+      active_members: 0,
+      recent_activity: [],
+      ai_insights: [],
+      department_metrics: [],
+    }),
+  getDashboardActivity: () =>
+    delay({ items: [], meta: { current_page: 1, per_page: 20, total: 0, last_page: 1 } }),
   listActivities: () => delay(ACTIVITIES),
   listAIActions: () => delay(AI_ACTIONS),
 
@@ -449,3 +471,4 @@ export const mockApi: CoreApi = {
   listQualityAlerts: () => delay(QUALITY_ALERTS),
   listCatalog: () => delay(CATALOG),
 };
+

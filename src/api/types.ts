@@ -2,6 +2,8 @@
 // and on the `Api` interface, never on mock data. When the real backend lands,
 // implement `Api` with fetch calls (see src/api/index.ts).
 
+import type { AdminUserQuery } from './admin-api';
+
 export type Tone = 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'amber' | 'teal' | 'indigo';
 
 // ---------- Shared identity (ids are UUID strings in the REST contract) ----------
@@ -352,6 +354,17 @@ export interface StorageInfo {
   percent: number;
 }
 
+export interface StorageStats {
+  total_bytes_used: number;
+  total_files: number;
+  by_department: Array<{
+    department_id: string | null;
+    department_name: string;
+    bytes_used: number;
+    file_count: number;
+  }>;
+}
+
 // ---------- Departments & admin ----------
 export interface Department {
   id: string;
@@ -398,6 +411,52 @@ export interface UploadProgress {
   progress: number;
   status: 'uploading' | 'done' | 'failed';
   error?: string;
+}
+
+// ---------- Dashboard (F02) ----------
+
+export interface AuditLog {
+  id: string;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  resource_name: string;
+  ip_address: string;
+  device: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  department_id?: string | null;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+}
+
+export interface DashboardMetric {
+  department_id: string;
+  department_name: string;
+  report_submission_rate: number;
+  active_members: number;
+}
+
+export interface AiInsight {
+  type: string;
+  message: string;
+  severity: 'info' | 'warning' | 'critical';
+}
+
+export interface DashboardData {
+  pending_approvals: number;
+  overdue_reports: number;
+  active_members: number;
+  recent_activity: AuditLog[];
+  ai_insights: AiInsight[];
+  department_metrics: DashboardMetric[];
 }
 
 // ---------- Setup wizard ----------
@@ -476,10 +535,16 @@ export type Api = CoreApi & OfficeApi;
 
 export interface CoreApi {
   // shared
-  getCurrentUser(): Promise<CurrentUser>;
+  getCurrentUser(): Promise<User>;
 
   // dashboard
   getDashboardStats(): Promise<StatMetric[]>;
+  getDashboard(): Promise<DashboardData>;
+  getDashboardActivity(query?: {
+    page?: number;
+    per_page?: number;
+    department_id?: string;
+  }): Promise<{ items: AuditLog[]; meta: PaginationMeta }>;
   getWorkOverview(range: string): Promise<WorkOverview>;
   listRecentFiles(kind?: FileKind | 'All' | 'More'): Promise<FileItem[]>;
   listWorkspaces(): Promise<WorkspaceSummary[]>;
@@ -521,12 +586,27 @@ export interface CoreApi {
 
 export interface OfficeApi {
   // auth
-  signIn(email: string, password: string): Promise<User>;
-  register(input: { fullName: string; email: string; password: string; businessName: string }): Promise<User>;
+  signIn(email: string, password: string): Promise<{ token: string; user: User }>;
+  register(input: {
+    fullName: string;
+    email: string;
+    password: string;
+    confirm: string;
+    businessName: string;
+    industry: string;
+  }): Promise<{ token: string; user: User }>;
   requestPasswordReset(email: string): Promise<void>;
+  logout(): Promise<void>;
 
   // business & setup wizard
   getBusiness(): Promise<Business>;
+  getSetupStatus(): Promise<{ setup_complete: boolean; steps_completed: string[]; steps_remaining: string[] }>;
+  getDashboard(): Promise<DashboardData>;
+  getDashboardActivity(query?: {
+    page?: number;
+    per_page?: number;
+    department_id?: string;
+  }): Promise<{ items: AuditLog[]; meta: PaginationMeta }>;
   generateWorkspacePlan(input: SetupInput): Promise<WorkspacePlan>;
   acceptWorkspacePlan(plan: WorkspacePlan): Promise<{ workspaceId: string }>;
 
@@ -541,12 +621,30 @@ export interface OfficeApi {
   listMembers(departmentId?: string): Promise<Member[]>;
   getPermissionMatrix(): Promise<PermissionRow[]>;
   inviteMember(input: InviteInput): Promise<Member>;
+  getAdminUsers(query?: AdminUserQuery): Promise<{ users: User[]; meta: { current_page: number; per_page: number; total: number; last_page: number } }>;
+  getAdminUser(userId: string): Promise<User>;
+  updateAdminUser(userId: string, input: { name?: string; department_id?: string | null }): Promise<User>;
+  deactivateAdminUser(userId: string): Promise<void>;
+  reactivateAdminUser(userId: string): Promise<User>;
+  getStorageStats(): Promise<StorageStats>;
+  updateOrganization(input: { name?: string; industry?: string; logo_url?: string | null }): Promise<{
+    id: string;
+    name: string;
+    industry?: string | null;
+    description?: string | null;
+    logo_url?: string | null;
+    setup_complete?: boolean;
+  }>;
 
   // audit
   listAuditEvents(query: AuditQuery): Promise<AuditEvent[]>;
 
   // messaging
   listChannels(): Promise<Channel[]>;
+  createConversation(recipientId: string): Promise<Channel>;
   listMessages(channelId: string): Promise<Message[]>;
   sendMessage(channelId: string, text: string): Promise<Message>;
+  markConversationRead(channelId: string): Promise<void>;
 }
+
+

@@ -2,17 +2,17 @@ import { useState } from 'react';
 import { CalendarDays, ChevronDown, MoreVertical, SlidersHorizontal } from 'lucide-react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../api';
-import type { FileKind } from '../../api/types';
+import type { AuditLog, FileKind } from '../../api/types';
 import { AppLayout } from '../../layouts/AppLayout';
 import { StatCard } from '../../components/ui/StatCard';
 import { AICopilotPanel } from '../../components/AICopilotPanel';
 import { AIActionsCard } from '../../components/AIActionsCard';
 import { DonutChart } from '../../components/ui/DonutChart';
-import { Card, ViewAll, PillFilter, Loading, ErrorNote, StatusChip, FileKindIcon, ProgressBar, Avatar, fileStatusTone, Skeleton } from '../../components/ui';
+import { Card, ViewAll, PillFilter, Loading, ErrorNote, StatusChip, FileKindIcon, ProgressBar, Avatar, fileStatusTone, Skeleton, EmptyState } from '../../components/ui';
 import { DataTable, type Column } from '../../components/ui/DataTable';
 import { useAsync } from '../../hooks/useAsync';
 import { TONE_HEX } from '../../lib/tones';
-import type { FileItem, WorkspaceSummary, ActivityItem } from '../../api/types';
+import type { FileItem, WorkspaceSummary } from '../../api/types';
 
 const FILE_TABS = ['All', 'Excel', 'Documents', 'PDF', 'More'] as const;
 type FileTab = (typeof FILE_TABS)[number];
@@ -115,7 +115,7 @@ function WorkOverview() {
         )}
       </div>
       {totals && (
-        <div className="mt-3 grid grid-cols-2 divide-x divide-line rounded-lg border border-line sm:grid-cols-4">
+        <div className="mt-3 grid grid-cols-4 divide-x divide-line rounded-lg border border-line">
           {[
             { label: 'Tasks Executed', value: totals.tasks, color: 'text-blue-600' },
             { label: 'Files Analyzed', value: totals.files, color: 'text-green-600' },
@@ -193,24 +193,49 @@ function TaskStatusCard() {
 }
 
 function RecentActivityCard() {
-  const acts = useAsync(() => api.listActivities(), []);
+  const acts = useAsync(() => api.getDashboardActivity(), []);
   return (
     <Card title="Recent Activity" action={<ViewAll />}>
       {acts.loading && <Loading rows={2} />}
+      {acts.error && <ErrorNote error={acts.error} />}
+      {acts.data && acts.data.items.length === 0 && (
+        <EmptyState title="No recent activity" body="Activity will appear here as your team works." />
+      )}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {acts.data?.map((a: ActivityItem) => (
-          <li key={a.id} className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100">
-              {a.kind === 'AI' ? <span className="text-[10px] text-violet-600">✦</span> : <FileKindIcon kind={a.kind === 'Upload' ? 'Document' : a.kind} />}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-ink">{a.text}</p>
-              <p className="truncate text-[10px] text-muted">{a.subtext}</p>
-              <p className="text-[9px] text-muted">{a.time}</p>
-            </div>
+        {acts.data?.items.map((a: AuditLog) => (
+          <li key={a.id} className="text-[10px]">
+            <p className="truncate text-[11px] font-medium text-ink">{a.action}</p>
+            <p className="truncate text-[10px] text-muted">{a.actor_name} · {a.resource_name}</p>
+            <p className="text-[9px] text-muted">{a.created_at}</p>
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+function DashboardSummary() {
+  const data = useAsync(() => api.getDashboard(), []);
+  return (
+    <Card title="Organization summary" bodyClassName="p-0">
+      {data.loading && <div className="p-4"><Loading rows={3} /></div>}
+      {data.error && <div className="p-4"><ErrorNote error={data.error} /></div>}
+      {data.data && (
+        <div className="grid grid-cols-3 gap-2 p-4">
+          <div className="text-center">
+            <p className="text-[9px] text-muted">Pending approvals</p>
+            <p className="text-[11px] font-semibold text-ink">{data.data.pending_approvals}</p>
+          </div>
+          <div className="text-center">
+            <p className="text-[9px] text-muted">Overdue reports</p>
+            <p className="text-[11px] font-semibold text-ink">{data.data.overdue_reports}</p>
+          </div>
+          <div className="text-center">
+            <p className="text-[9px] text-muted">Active members</p>
+            <p className="text-[11px] font-semibold text-ink">{data.data.active_members}</p>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
@@ -223,7 +248,7 @@ export default function DashboardPage() {
       <main className="flex-1 px-4 pb-6 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] text-muted">Dashboard / <span className="text-ink">{user.data?.greeting ?? 'Good morning, John!'}</span></p>
+            <p className="text-[11px] text-muted">Dashboard / <span className="text-ink">{user.data?.fullName ?? 'Good morning, John!'}</span></p>
             <h1 className="mt-0.5 text-xl font-semibold text-ink">Dashboard</h1>
             <p className="text-[11px] text-muted">Here's what's happening across your organization.</p>
           </div>
@@ -242,7 +267,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 xl:grid-cols-5 xl:[&>*:last-child:nth-child(odd)]:col-span-1">
+        <div className="mt-3 grid grid-cols-1 gap-3">
+          <DashboardSummary />
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-5">
           {stats.loading && !stats.data && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[72px]" />)}
           {stats.data?.map((s) => (
             <StatCard key={s.id} label={s.label} value={s.value} change={s.change} changeNote={s.changeNote} icon={s.icon} tone={s.tone} sparkline={s.sparkline} />
@@ -268,9 +297,10 @@ export default function DashboardPage() {
         <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[2fr_1.1fr]">
           <RecentActivityCard />
         </div>
-        <p className="sr-only">{user.data?.name}</p>
+        <p className="sr-only">{user.data?.fullName}</p>
         <div className="sr-only">{stats.error && <Avatar initials="" />}</div>
       </main>
     </AppLayout>
   );
 }
+
