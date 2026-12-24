@@ -46,6 +46,42 @@ function buildDescription(input: SetupInput): string {
   ].join(' ');
 }
 
+/**
+ * Maps AI-generated role names to the contract's 7 valid roles.
+ * The contract only accepts: hq_super_admin, hq_admin, branch_manager,
+ * department_manager, branch_it_admin, staff, guest.
+ */
+function mapRoleToContract(role: string): string | null {
+  const r = role.toLowerCase().trim();
+  const mapping: Record<string, string> = {
+    'ceo': 'hq_super_admin',
+    'founder': 'hq_super_admin',
+    'owner': 'hq_super_admin',
+    'hq_super_admin': 'hq_super_admin',
+    'admin': 'hq_admin',
+    'administrator': 'hq_admin',
+    'hq_admin': 'hq_admin',
+    'manager': 'branch_manager',
+    'branch manager': 'branch_manager',
+    'branch_manager': 'branch_manager',
+    'department manager': 'department_manager',
+    'department_manager': 'department_manager',
+    'dept manager': 'department_manager',
+    'it admin': 'branch_it_admin',
+    'it administrator': 'branch_it_admin',
+    'branch it admin': 'branch_it_admin',
+    'branch_it_admin': 'branch_it_admin',
+    'it': 'branch_it_admin',
+    'staff': 'staff',
+    'employee': 'staff',
+    'worker': 'staff',
+    'member': 'staff',
+    'guest': 'guest',
+    'visitor': 'guest',
+  };
+  return mapping[r] ?? null;
+}
+
 /** The raw AI proposal, carried between generate and accept. */
 let lastProposal: CarriedProposal | null = null;
 
@@ -92,12 +128,21 @@ export async function acceptWorkspacePlan(plan: WorkspacePlan): Promise<{ worksp
   if (!proposal) {
     throw new Error('No setup proposal to accept. Generate a plan first.');
   }
+
+  // Map AI-generated role names to valid contract roles
+  const contractRoles = proposal.roles
+    .map((role) => mapRoleToContract(role))
+    .filter((role): role is string => role !== null);
+
+  // Ensure at least one valid role exists
+  const finalRoles = contractRoles.length > 0 ? contractRoles : ['staff'];
+
   const body = {
     departments: plan.departments.map((d) => ({
       name: d.name,
       permissions: proposal.departments.find((p) => p.name === d.name)?.permissions ?? [],
     })),
-    roles: proposal.roles,
+    roles: finalRoles,
     apply_templates: proposal.templates_suggested,
   };
   const res = await request<{ data?: ConfirmResult | null }>('POST', '/setup/confirm', body);
